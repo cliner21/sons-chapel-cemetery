@@ -162,9 +162,30 @@
       .sidebar { width: 100%; height: 220px; border-right: none; border-bottom: 1px solid var(--border); }
       .toolbar input[type="search"] { width: 100%; }
     }
+
+    #accessGate { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #121714; padding: 20px; }
+    #accessGate[hidden] { display: none; }
+    .gateCard { width: min(100%, 390px); padding: 28px; background: #1b231e; border: 1px solid #3b5243; border-radius: 14px; color: #eef2ef; }
+    .gateCard h1 { margin: 0 0 12px; font-size: 1.35rem; }
+    .gateCard label { display: block; margin: 18px 0 6px; }
+    .gateCard input { width: 100%; padding: 12px; border-radius: 7px; border: 1px solid #a9b5ad; background: #101512; color: white; font-size: 1rem; }
+    .gateCard button { margin-top: 14px; width: 100%; padding: 12px; border: 0; border-radius: 7px; background: #78b08e; color: #101512; font-weight: bold; cursor: pointer; }
+    .gateCard p { color: #c7d5cb; }
+    #gateError { color: #ffb4ad; min-height: 1.5em; }
   </style>
 </head>
 <body>
+  <div id="accessGate">
+    <form class="gateCard" id="gateForm">
+      <h1>Son's Chapel Cemetery</h1>
+      <p>Enter the access passphrase to open the searchable burial map.</p>
+      <label for="gatePass">Passphrase</label>
+      <input id="gatePass" type="password" autocomplete="off" required autofocus />
+      <button type="submit">Open cemetery map</button>
+      <p id="gateError" role="alert" aria-live="polite"></p>
+    </form>
+  </div>
+
   <div id="app">
     <div class="toolbar">
       <div class="title">Son's Chapel Cemetery — Searchable Plat</div>
@@ -303,8 +324,21 @@
     document.getElementById("zoomOut").addEventListener("click", () => viewer && viewer.viewport.zoomBy(0.7));
     document.getElementById("resetView").addEventListener("click", () => viewer && viewer.viewport.goHome());
 
-    renderResults("");
-    initViewer({ type: "image", url: "SCCI_plat_redrawn.jpg" });
+    // Convenience-only gate: public static files remain accessible without authentication.
+    document.getElementById("gateForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = document.getElementById("gatePass");
+      if (input.value === "SCCI") {
+        document.getElementById("accessGate").hidden = true;
+        input.value = "";
+        renderResults("");
+        initViewer({ type: "image", url: "SCCI_plat_redrawn.jpg" });
+      } else {
+        document.getElementById("gateError").textContent = "Incorrect passphrase. Please try again.";
+        input.value = "";
+        input.focus();
+      }
+    });
   </script>
 </body>
 </html>
